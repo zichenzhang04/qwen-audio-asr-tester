@@ -11,7 +11,7 @@
     <header class="app-header">
       <div class="identity">
         <h1>Qwen Audio ASR Tester</h1>
-        <code>qwen-audio-3.0-asr-flash</code>
+        <code id="model-name">qwen-audio-3.0-asr-flash</code>
       </div>
       <div class="header-status">
         <span id="key-status" class="key-status pending">
@@ -22,119 +22,166 @@
       </div>
     </header>
 
-    <main class="workspace">
-      <section class="source-panel" aria-labelledby="source-title">
-        <h2 id="source-title">Audio source</h2>
-
-        <input
-          id="file-input"
-          class="visually-hidden"
-          type="file"
-          accept=".wav,.mp3,.opus,audio/wav,audio/mpeg,audio/opus"
-        />
-        <label id="drop-zone" class="drop-zone" for="file-input" tabindex="0">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5.5 15.5A4 4 0 0 1 6 7.55 6 6 0 0 1 17.48 9 3.5 3.5 0 0 1 18 15.96" />
-          </svg>
-          <strong>Drop audio here</strong>
-          <span>WAV, MP3, or OPUS up to 10 MB</span>
-          <span class="choose-button">Choose file</span>
-        </label>
-
-        <div id="file-summary" class="file-summary hidden">
-          <div>
-            <strong id="file-name"></strong>
-            <span id="file-meta"></span>
-          </div>
-          <button id="clear-file" class="icon-button" type="button" aria-label="Remove selected audio">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-
-        <div class="or-divider"><span>or</span></div>
-
-        <div class="record-row">
-          <div class="record-copy">
-            <span id="record-icon" class="record-icon">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm-7-4a7 7 0 0 0 14 0M12 18v3m-4 0h8" /></svg>
-            </span>
-            <span><strong>Record</strong><small id="record-time">00:00 / 05:00</small></span>
-          </div>
-          <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <button id="record-button" class="secondary-button" type="button">Start recording</button>
-        </div>
-
-        <div class="field-block language-field">
-          <div class="field-heading">
-            <label>Language hints <span>(up to 4)</span></label>
-          </div>
-          <button id="language-trigger" class="select-trigger" type="button" aria-expanded="false">
-            <span id="language-placeholder">Select up to 4 languages…</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg>
-          </button>
-          <div id="language-menu" class="language-menu hidden" role="listbox" aria-label="Language hints" aria-multiselectable="true"></div>
-          <div id="language-chips" class="language-chips" aria-live="polite"></div>
-        </div>
-
-        <div class="field-block hotword-field">
-          <div class="field-heading">
-            <label for="hotwords">Inline hotwords <span>(optional)</span></label>
-          </div>
-          <textarea id="hotwords" maxlength="500" placeholder="Enter words or phrases separated by commas…"></textarea>
-          <div class="field-help">
-            <span>Example: Qwen, Alibaba Cloud, ASR, 语音识别</span>
-            <span id="hotword-count">0 / 500</span>
-          </div>
-        </div>
-
-        <button id="transcribe-button" class="primary-button" type="button" disabled>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 .8 2.2L15 6l-2.2.8L12 9l-.8-2.2L9 6l2.2-.8L12 3Zm6 7 .65 1.35L20 12l-1.35.65L18 14l-.65-1.35L16 12l1.35-.65L18 10ZM8 11l1.35 3.65L13 16l-3.65 1.35L8 21l-1.35-3.65L3 16l3.65-1.35L8 11Z" /></svg>
-          <span>Transcribe</span>
+    <main class="app-main">
+      <nav class="mode-switch" aria-label="Transcription mode">
+        <button type="button" data-mode="live">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9v6m4-9v12m4-9v6m4-9v12m4-9v6" /></svg>
+          Live streaming
         </button>
-        <p id="error-message" class="error-message hidden" role="alert"></p>
-      </section>
-
-      <section id="result-panel" class="result-panel" aria-labelledby="result-title">
-        <div class="result-header">
-          <h2 id="result-title">Transcript</h2>
-          <div class="result-actions">
-            <button id="copy-json" class="toolbar-button" type="button" disabled>
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8h10v12H8zM5 16H4V4h10v1" /></svg>
-              Copy JSON
-            </button>
-            <button id="expand-result" class="icon-button" type="button" aria-label="Expand transcript">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5" /></svg>
-            </button>
-          </div>
-        </div>
-
-        <div id="empty-state" class="empty-state">
+        <button class="active" type="button" data-mode="short">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h4" /></svg>
+          Short file
+        </button>
+        <button type="button" data-mode="long">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 13h5m-5 4h5" /></svg>
-          <strong>No transcription yet</strong>
-          <span>Add an audio file or record from your microphone,<br />then click <b>Transcribe</b> to see the results here.</span>
-        </div>
+          Long file
+        </button>
+      </nav>
 
-        <div id="result-content" class="result-content hidden">
-          <p id="transcript-text" class="transcript-text"></p>
-        </div>
+      <div class="workspace">
+        <section class="source-panel" aria-labelledby="source-title">
+          <h2 id="source-title">Audio source</h2>
 
-        <div class="result-lower">
-          <audio id="audio-player" controls></audio>
-          <div class="tabs" role="tablist" aria-label="Transcription details">
-            <button class="tab active" role="tab" aria-selected="true" data-tab="sentences">Sentences</button>
-            <button class="tab" role="tab" aria-selected="false" data-tab="words">Words</button>
-            <button class="tab" role="tab" aria-selected="false" data-tab="json">JSON</button>
+          <div id="live-source" class="mode-source hidden">
+            <div class="live-source-card">
+              <span id="live-mic-icon" class="large-mic-icon">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm-7-4a7 7 0 0 0 14 0M12 18v3m-4 0h8" /></svg>
+              </span>
+              <strong>Live microphone</strong>
+              <span>PCM · 16 kHz · mono</span>
+              <div class="live-waveform" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <select id="microphone-select" aria-label="Microphone input">
+                <option value="">Default microphone</option>
+              </select>
+            </div>
           </div>
-          <div id="sentences-view" class="tab-view active"></div>
-          <div id="words-view" class="tab-view"></div>
-          <pre id="json-view" class="tab-view"></pre>
-        </div>
 
-        <div class="result-footer">
-          <span id="footer-spinner" class="footer-spinner" aria-hidden="true"></span>
-          <span id="footer-status">Ready to transcribe</span>
-        </div>
-      </section>
+          <div id="short-source" class="mode-source">
+            <input id="short-file-input" class="visually-hidden" type="file" accept=".wav,.mp3,.opus,audio/wav,audio/mpeg,audio/opus" />
+            <label id="short-drop-zone" class="drop-zone" for="short-file-input" tabindex="0">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5.5 15.5A4 4 0 0 1 6 7.55 6 6 0 0 1 17.48 9 3.5 3.5 0 0 1 18 15.96" /></svg>
+              <strong>Drop audio here</strong>
+              <span>WAV, MP3, or OPUS up to 10 MB</span>
+              <span class="choose-button">Choose file</span>
+            </label>
+            <div id="short-file-summary" class="file-summary hidden">
+              <div><strong id="short-file-name"></strong><span id="short-file-meta"></span></div>
+              <button id="clear-short-file" class="icon-button" type="button" aria-label="Remove selected audio">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+            <div class="or-divider"><span>or</span></div>
+            <div id="record-row" class="record-row">
+              <div class="record-copy">
+                <span id="record-icon" class="record-icon">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm-7-4a7 7 0 0 0 14 0M12 18v3m-4 0h8" /></svg>
+                </span>
+                <span><strong>Record</strong><small id="record-time">00:00 / 05:00</small></span>
+              </div>
+              <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <button id="record-button" class="secondary-button" type="button">Start recording</button>
+            </div>
+          </div>
+
+          <div id="long-source" class="mode-source hidden">
+            <input id="long-file-input" class="visually-hidden" type="file" accept="audio/*,video/*" />
+            <label id="long-drop-zone" class="drop-zone long-drop-zone" for="long-file-input" tabindex="0">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5.5 15.5A4 4 0 0 1 6 7.55 6 6 0 0 1 17.48 9 3.5 3.5 0 0 1 18 15.96" /></svg>
+              <strong>Drop a long recording here</strong>
+              <span>Local upload up to 1 GB · URL up to 2 GB · 12 hours</span>
+              <span class="choose-button">Choose file</span>
+            </label>
+            <div id="long-file-summary" class="file-summary upload-summary hidden">
+              <div><strong id="long-file-name"></strong><span id="long-file-meta"></span></div>
+              <div class="upload-progress"><span id="upload-progress-bar"></span></div>
+              <span id="upload-progress-label">Selected</span>
+              <button id="clear-long-file" class="icon-button" type="button" aria-label="Remove selected recording">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+            <div class="url-divider"><span>or use a public URL</span></div>
+            <input id="long-file-url" class="url-input" type="url" placeholder="https://… or oss://…" aria-label="Public audio or video URL" />
+            <label class="checkbox-row">
+              <input id="identify-speakers" type="checkbox" />
+              <span><strong>Identify speakers</strong><small>Adds speaker labels to each sentence</small></span>
+            </label>
+          </div>
+
+          <div class="field-block language-field">
+            <div class="field-heading"><label>Language hints <span>(up to 4)</span></label></div>
+            <button id="language-trigger" class="select-trigger" type="button" aria-expanded="false">
+              <span id="language-placeholder">Select up to 4 languages…</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg>
+            </button>
+            <div id="language-menu" class="language-menu hidden" role="listbox" aria-label="Language hints" aria-multiselectable="true"></div>
+            <div id="language-chips" class="language-chips" aria-live="polite"></div>
+          </div>
+
+          <div class="field-block hotword-field">
+            <div class="field-heading"><label for="hotwords">Inline hotwords <span>(optional)</span></label></div>
+            <textarea id="hotwords" maxlength="500" placeholder="Enter words or phrases separated by commas…"></textarea>
+            <div class="field-help">
+              <span>Example: Qwen, Alibaba Cloud, ASR, 语音识别</span>
+              <span id="hotword-count">0 / 500</span>
+            </div>
+          </div>
+
+          <button id="primary-action" class="primary-button" type="button" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 .8 2.2L15 6l-2.2.8L12 9l-.8-2.2L9 6l2.2-.8L12 3Zm6 7 .65 1.35L20 12l-1.35.65L18 14l-.65-1.35L16 12l1.35-.65L18 10ZM8 11l1.35 3.65L13 16l-3.65 1.35L8 21l-1.35-3.65L3 16l3.65-1.35L8 11Z" /></svg>
+            <span>Transcribe</span>
+          </button>
+          <p id="error-message" class="error-message hidden" role="alert"></p>
+        </section>
+
+        <section id="result-panel" class="result-panel" aria-labelledby="result-title">
+          <div class="result-header">
+            <h2 id="result-title">Transcript</h2>
+            <div class="result-actions">
+              <button id="copy-json" class="toolbar-button" type="button" disabled>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8h10v12H8zM5 16H4V4h10v1" /></svg>
+                Copy JSON
+              </button>
+              <button id="expand-result" class="icon-button" type="button" aria-label="Expand transcript">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 13h5m-5 4h5" /></svg>
+            <strong id="empty-title">No transcription yet</strong>
+            <span id="empty-copy">Add an audio file or record from your microphone,<br />then click <b>Transcribe</b> to see the results here.</span>
+          </div>
+
+          <div id="result-content" class="result-content hidden">
+            <p id="transcript-text" class="transcript-text"></p>
+          </div>
+
+          <div class="result-lower">
+            <audio id="audio-player" controls></audio>
+            <div id="live-session-strip" class="live-session-strip hidden">
+              <span class="live-dot"></span><strong id="live-clock">Live · 00:00</strong>
+              <div class="live-waveform compact" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span>16 kHz mono</span>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Transcription details">
+              <button class="tab active" role="tab" aria-selected="true" data-tab="sentences">Sentences</button>
+              <button id="secondary-tab" class="tab" role="tab" aria-selected="false" data-tab="secondary">Words</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="json">JSON</button>
+            </div>
+            <div id="sentences-view" class="tab-view active"></div>
+            <div id="secondary-view" class="tab-view"></div>
+            <pre id="json-view" class="tab-view"></pre>
+          </div>
+
+          <div class="result-footer">
+            <span id="footer-spinner" class="footer-spinner" aria-hidden="true"></span>
+            <span id="footer-status">Ready to transcribe</span>
+          </div>
+        </section>
+      </div>
     </main>
 
     <script type="module" src="/app.js"></script>
